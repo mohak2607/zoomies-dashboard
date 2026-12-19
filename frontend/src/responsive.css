@@ -1,0 +1,52 @@
+.filters{flex-wrap:wrap;justify-content:flex-end}
+.sidebar{width:270px;padding:28px 17px}
+.main{margin-left:270px;padding:0 40px}
+.topbar{height:76px;margin:0 -40px;padding:0 40px}
+.content{max-width:1680px;padding:34px 0 40px}
+.brand{padding-bottom:30px}.brand-icon{width:40px;height:40px}.brand b{font-size:24px;line-height:24px}.brand small{font-size:10px}
+.workspace{height:46px;font-size:13px;margin-bottom:34px}.nav-label{font-size:11px;padding-bottom:12px}.sidebar nav{gap:6px}.nav-link{height:46px;font-size:14px;gap:14px}
+.connection{padding:13px 12px}.connection b,.user b{font-size:12px}.connection small,.user small{font-size:11px}.avatar{width:34px;height:34px;font-size:12px}
+.crumb{font-size:13px}.top-actions{font-size:12px;gap:18px}.demo-pill{font-size:9px;padding:7px 10px}
+.page-head{margin-bottom:26px}.eyebrow{font-size:11px}.page-head h1{font-size:28px}.page-head p{font-size:13px}
+.notice{font-size:12px;padding:13px 16px;margin-bottom:22px}
+.cards{gap:16px;margin-bottom:20px}.card{padding:18px 18px 16px;min-height:124px}.card-top{font-size:12px}.card-icon{width:32px;height:32px}.card-value{font-size:30px;margin-top:12px}.card-meta{font-size:11px}
+.grid-two,.grid-equal{gap:18px;margin-bottom:18px}.panel{padding:20px 21px}.panel-title{font-size:15px}.panel-subtitle{font-size:11px;margin-top:5px}.chart{height:230px}
+.progress-list{gap:15px}.progress-line{grid-template-columns:112px 1fr 40px;gap:10px;font-size:11px}.progress-track{height:8px}.stat-row{padding-top:13px;margin-top:15px;font-size:11px}.stat-row b{font-size:14px}
+.table-toolbar{padding:17px 20px}.table-toolbar h2{font-size:15px}th{font-size:10px;padding:13px 16px}td{font-size:12px;padding:14px 16px}.status{font-size:10px;padding:5px 8px}.table-footer{height:48px;padding:0 18px;font-size:11px}
+.date-button,.secondary-button,.primary-button,.select{height:40px;padding:0 13px;font-size:12px;gap:8px}.primary-button,.secondary-button{cursor:pointer}.search{height:38px;width:240px;font-size:12px;padding-left:34px}.pager button{font-size:11px;padding:6px 10px}
+.list-row{font-size:11px;padding:11px 0}.panel .legend{font-size:11px}footer{padding:16px 0 18px;font-size:11px}
+input[type=date],input[type=datetime-local]{font-size:12px!important}
+svg.recharts-surface text{font-size:10px!important}
+@media(max-width:920px){.table-toolbar{align-items:flex-start;flex-direction:column}.filters{width:100%;justify-content:flex-start}.filters .search{flex:1;min-width:145px}}
+@media(max-width:850px){.page-head .head-actions{max-width:100%;flex-wrap:wrap}.page-head .head-actions .date-button{min-width:0}}
+@media(max-width:550px){.filters{overflow:visible}.table-toolbar{gap:10px}.head-actions .date-button{font-size:9px}}
+@media(max-width:1200px){.main{padding-left:24px;padding-right:24px}.topbar{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
+@media(max-width:850px){.sidebar{width:270px;padding:24px 15px}.main{margin-left:0;padding:0 20px}.topbar{margin:0 -20px;padding:0 20px}.content{padding-top:24px}.page-head h1{font-size:25px}}
+@media(max-width:550px){.main{padding:0 14px}.topbar{height:64px;margin:0 -14px;padding:0 14px}.content{padding-top:20px}.page-head h1{font-size:23px}.cards{gap:10px}.card{padding:13px;min-height:108px}.card-top{font-size:11px}.card-value{font-size:25px}.card-meta{font-size:10px}.panel{padding:15px}.panel-title{font-size:14px}.panel-subtitle{font-size:10px}.notice{font-size:11px;padding:11px 12px}.search{width:100%}.table-toolbar{padding:13px}.page-head .head-actions{gap:7px}}
+
+/* Zoomies brand system: warm red, charcoal and soft ivory, drawn from the supplied logo. */
+:root{--brand-red:#e4373f;--brand-red-dark:#c92f37;--brand-ink:#29262d;--brand-paper:#fffaf7;--brand-line:#eee5e1}
+body{background:#faf8f6}
+.sidebar{background:var(--brand-ink)}
+.brand{background:#fff;border-radius:12px;padding:8px 10px;margin:0 3px 27px;min-height:62px}
+.brand img{display:block;width:100%;height:auto;max-height:54px;object-fit:contain}
+.workspace{background:#332f36;border-color:#474149}
+.nav-link.active{background:#463238}
+.nav-link.active svg{color:#ff7279}
+.nav-link:hover{background:#38323a}
+.nav-badge{background:#b92f39;color:#fff0ed}
+.main{background:#faf8f6}
+.topbar{background:#fffdfc;border-color:var(--brand-line)}
+.demo-pill{background:#fff1ef;color:var(--brand-red-dark);border-color:#f5d7d4}
+.demo-pill i{background:var(--brand-red)}
+.eyebrow{color:var(--brand-red-dark)}
+.primary-button{background:var(--brand-red);border-color:var(--brand-red)}
+.primary-button:hover{background:var(--brand-red-dark);border-color:var(--brand-red-dark)}
+.search:focus{border-color:#ee858a;box-shadow:0 0 0 3px #e4373f18}
+.nav-link:focus-visible,.icon-btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e4373f55;outline-offset:2px}
+.card,.panel{border-color:#eee8e5;box-shadow:0 5px 18px #36272008}
+.notice{border-color:#f1d8d2;background:#fff8f5}
+.notice svg,.progress-fill,.bar i{color:var(--brand-red);background-color:var(--brand-red)}
+.status.late{background:#fff0ed;color:#bc343a}
+.status.late:before{background:var(--brand-red)}
+footer{border-color:var(--brand-line)}

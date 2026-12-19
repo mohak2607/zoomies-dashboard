@@ -1,0 +1,34 @@
+import {useState} from 'react';
+import {useQuery} from '@tanstack/react-query';
+import {Bar,BarChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
+import {RotateCcw} from 'lucide-react';
+import {get,Summary} from '../api';
+
+type Row={restaurant?:string;orders?:number;partner?:string;code?:string;count?:number;status?:string;time?:string;label?:string};
+type CountRow={status:string;count:number};
+
+export default function Analytics({restaurants=false,partners=false,settings=false}:{restaurants?:boolean;partners?:boolean;settings?:boolean}){
+  const [dateFrom,setDateFrom]=useState(''),[dateTo,setDateTo]=useState('');
+  const title=settings?'Settings':restaurants?'Restaurants':partners?'Delivery partners':'Analytics';
+  const clearFilters=()=>{setDateFrom('');setDateTo('')};
+  const params=new URLSearchParams();if(dateFrom)params.set('date_from',dateFrom);if(dateTo)params.set('date_to',dateTo);
+  const suffix=params.toString()?`&${params.toString()}`:'';
+  const simpleSuffix=params.toString()?`?${params.toString()}`:'';
+  const baseEndpoint=settings?'/settings':restaurants?`/analytics/restaurant-performance${simpleSuffix}`:partners?`/delivery-partners${simpleSuffix}`:`/analytics/peak-hours?interval=15${suffix}`;
+  const q=useQuery({queryKey:[baseEndpoint],queryFn:()=>get<any>(baseEndpoint)});
+  const daily=useQuery({queryKey:['day-trends',dateFrom,dateTo],queryFn:()=>get<Row[]>(`/dashboard/order-trends?interval=day${suffix}`),enabled:!settings&&!restaurants&&!partners});
+  const delivery=useQuery({queryKey:['delivery-performance',dateFrom,dateTo],queryFn:()=>get<CountRow[]>(`/dashboard/delivery-performance${simpleSuffix}`),enabled:!settings&&!restaurants&&!partners});
+  const summary=useQuery({queryKey:['analytics-summary',dateFrom,dateTo],queryFn:()=>get<Summary>(`/dashboard/summary${simpleSuffix}`),enabled:!settings&&!restaurants&&!partners});
+  const restaurantRows=useQuery({queryKey:['restaurant-performance',dateFrom,dateTo],queryFn:()=>get<Row[]>(`/analytics/restaurant-performance${simpleSuffix}`),enabled:!settings&&!restaurants&&!partners});
+  const rows:Row[]=Array.isArray(q.data)?q.data:(q.data?.buckets??[]);
+  return <div className="content">
+    <div className="page-head"><div><div className="eyebrow">OPERATIONS INTELLIGENCE</div><h1>{title}</h1><p>{settings?'Local demo configuration and refresh settings.':restaurants?'Order volume by restaurant for the selected historical range.':partners?'Delivery partner assignments in the selected historical range.':'Historical order arrivals, delivery outcomes, and restaurant performance.'}</p></div>{!settings&&<div className="head-actions"><label className="date-button">From <input aria-label="Analytics date from" type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{width:120,border:0,font:'10px DM Sans'}}/></label><label className="date-button">To <input aria-label="Analytics date to" type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{width:120,border:0,font:'10px DM Sans'}}/></label><button className="secondary-button clear-filters" onClick={clearFilters}><RotateCcw size={13}/> Clear filters</button></div>}</div>
+    <div className="notice"><span><b>Historical CSV demo</b></span><span> · Charts use imported order records for the selected date range; there are no live source updates.</span></div>
+    {q.isLoading?<div className="panel loading">Loading analytics…</div>:q.isError?<div className="panel error">Unable to load analytics from the API.</div>:settings?<div className="panel"><div className="panel-title">Runtime configuration</div><div className="list" style={{marginTop:15}}>{Object.entries(q.data??{}).map(([k,v])=><div className="list-row" key={k}><span>{k.replace(/_/g,' ')}</span><b>{String(v??'Not configured')}</b></div>)}</div><p className="panel-subtitle" style={{marginTop:18}}>Edit environment variables in backend/.env and restart to change these values.</p></div>:<>
+      <div className="grid-equal"><ChartPanel title={restaurants?'Restaurant order volume':partners?'Assigned orders by partner':'Order arrivals by 15-minute interval'} subtitle={restaurants||partners?'Orders in selected date range':`Peak-period view · ${q.data?.interval_minutes??15}-minute bins`} data={rows} labelKey={restaurants?'restaurant':partners?'code':'time'} valueKey="orders"/><div className="panel"><div className="panel-title">{restaurants?'Restaurants':partners?'Delivery partners':'Busiest arrival intervals'}</div><div className="panel-subtitle" style={{margin:'5px 0 14px'}}>{restaurants||partners?'Order counts for selected dates':'Top 18 intervals shown'}</div><div className="list">{[...rows].sort((a,b)=>(b.orders??b.count??0)-(a.orders??a.count??0)).slice(0,18).map((r,i)=><div className="list-row" key={i}><span>{r.restaurant??r.code??r.time}</span><b>{r.orders??r.count}</b><span className="bar"><i style={{width:`${Math.max(4,(r.orders??r.count??0)/Math.max(1,...rows.map(x=>x.orders??x.count??0))*100)}%`}}/></span></div>)}</div>{!restaurants&&!partners&&<div className="stat-row"><span>Initial review windows · IST</span><b>{q.data?.afternoon_orders??0} afternoon · {q.data?.evening_orders??0} evening</b></div>}</div></div>
+      {!restaurants&&!partners&&<div className="grid-equal" style={{marginTop:14}}><ChartPanel title="Orders by day" subtitle="Order creation date · IST" data={daily.data??[]} labelKey="label" valueKey="orders"/><ChartPanel title="Delivery performance" subtitle="On-time and late deliveries, active and cancelled" data={delivery.data??[]} labelKey="status" valueKey="count"/><ChartPanel title="Order status distribution" subtitle="Current status in selected date range" data={Object.entries(summary.data?.statuses??{}).map(([status,count])=>({status,count}))} labelKey="status" valueKey="count"/><ChartPanel title="Restaurant order volume" subtitle="Orders by restaurant in selected date range" data={restaurantRows.data??[]} labelKey="restaurant" valueKey="orders"/></div>}
+    </>}
+  </div>
+}
+
+function ChartPanel({title,subtitle,data,labelKey,valueKey}:{title:string;subtitle:string;data:Row[];labelKey:string;valueKey:string}){return <div className="panel"><div className="panel-head"><div><div className="panel-title">{title}</div><div className="panel-subtitle">{subtitle}</div></div></div><div className="chart" style={{height:260}}><ResponsiveContainer width="100%" height="100%"><BarChart data={data} margin={{top:8,left:-18,right:5,bottom:36}}><CartesianGrid vertical={false} stroke="#edf0f4"/><XAxis dataKey={labelKey} angle={-30} textAnchor="end" interval={data.length>20?Math.floor(data.length/12):0} tick={{fontSize:8,fill:'#8e99a8'}} axisLine={false} tickLine={false}/><YAxis tick={{fontSize:8,fill:'#8e99a8'}} axisLine={false} tickLine={false}/><Tooltip/><Bar dataKey={valueKey} fill="#e87a54" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div></div>}
