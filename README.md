@@ -4,9 +4,9 @@ A local Windows proof of concept for exploring order operations. The supplied CS
 
 ## Public preview
 
-GitHub Pages runs the React frontend with clearly labelled **synthetic sample data**. GitHub Pages cannot run the FastAPI backend or connect to your private SQL Server. The full SQL Server application remains a local Windows app; see [local setup](docs/LOCAL_SETUP.md).
+GitHub Pages runs the React frontend with clearly labelled **synthetic sample data** from the `gh-pages` branch. GitHub Pages cannot run the FastAPI backend or connect to your private SQL Server. The full SQL Server application remains a local Windows app; see [local setup](docs/LOCAL_SETUP.md).
 
-The public preview URL will be `https://<your-github-username>.github.io/zoomies-dashboard/` after Pages deployment completes.
+Public preview: [https://mohak2607.github.io/zoomies-dashboard/](https://mohak2607.github.io/zoomies-dashboard/).
 
 ## Quick start
 
